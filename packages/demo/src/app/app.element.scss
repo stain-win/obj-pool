@@ -491,6 +491,241 @@ section h2 {
     color: #cbd5e0;
 }
 
+/* Educational Introduction Section */
+.intro-section {
+    margin-bottom: 3rem;
+}
+
+.intro-card {
+    background: linear-gradient(135deg, #f6f8fb 0%, #ffffff 100%);
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 2rem;
+}
+
+.intro-card h2 {
+    font-size: 1.8rem;
+    color: #2d3748;
+    margin: 0 0 1rem 0;
+}
+
+.intro-card > p {
+    font-size: 1.1rem;
+    color: #4a5568;
+    margin-bottom: 2rem;
+    line-height: 1.8;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.comparison-item {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.comparison-header {
+    padding: 1rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+.comparison-header.bad {
+    background: linear-gradient(135deg, #fc8181 0%, #f56565 100%);
+    color: white;
+}
+
+.comparison-header.good {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    color: white;
+}
+
+.comparison-item pre {
+    margin: 0;
+    background: #2d3748;
+    padding: 1rem;
+}
+
+.comparison-item code {
+    color: #a0aec0;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.comparison-note {
+    padding: 1rem;
+    margin: 0;
+    background: #f7fafc;
+    font-size: 0.9rem;
+    color: #4a5568;
+    font-weight: 500;
+    text-align: center;
+}
+
+/* Section Descriptions */
+.section-description {
+    font-size: 1.05rem;
+    color: #718096;
+    margin-bottom: 1.5rem;
+    line-height: 1.7;
+}
+
+/* Feature Details */
+.feature-detail {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: #a0aec0;
+}
+
+/* Pool Tags */
+.pool-tag {
+    display: inline-block;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: 0.5rem;
+}
+
+/* Control Descriptions */
+.control-description {
+    font-size: 0.9rem;
+    color: #718096;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+/* Status Grid */
+.status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+/* Stats Legend */
+.stats-legend {
+    background: #f7fafc;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+}
+
+.stats-legend h4 {
+    margin: 0 0 1rem 0;
+    color: #2d3748;
+    font-size: 1.1rem;
+}
+
+.stats-legend ul {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.stats-legend li {
+    margin-bottom: 0.5rem;
+    color: #4a5568;
+    line-height: 1.6;
+}
+
+.stats-legend strong {
+    color: #2d3748;
+}
+
+/* Benchmark Explanation */
+.benchmark-explanation {
+    background: #f7fafc;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+}
+
+.benchmark-explanation h4 {
+    margin: 0 0 0.75rem 0;
+    color: #2d3748;
+}
+
+.benchmark-explanation p {
+    margin: 0;
+    color: #4a5568;
+    line-height: 1.7;
+}
+
+/* Example Descriptions */
+.example-description {
+    margin: 0 0 1rem 0;
+    color: #718096;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* Best Practices Section */
+.best-practices-section {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 3rem;
+}
+
+.best-practices-section h2 {
+    margin-top: 0;
+}
+
+.practice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.practice-card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.practice-card.do {
+    border-left: 4px solid #48bb78;
+}
+
+.practice-card.dont {
+    border-left: 4px solid #f56565;
+}
+
+.practice-card h4 {
+    margin: 0 0 1rem 0;
+    font-size: 1.3rem;
+}
+
+.practice-card ul {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.practice-card li {
+    margin-bottom: 0.75rem;
+    color: #4a5568;
+    line-height: 1.6;
+}
+
+.practice-card code {
+    background: #edf2f7;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: #667eea;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
     .container {

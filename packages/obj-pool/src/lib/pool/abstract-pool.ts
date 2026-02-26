@@ -7,9 +7,11 @@ export interface PoolableOptions<T> {
 
 export class Poolable<T> {
     private freeSlot: T[];
+    private cursor = 0; // Index of the next available slot
     private recycle: (o: T) => T;
     private create: () => T;
     private maxSize: number;
+    private totalCapacity = 0; // Track total objects ever created
     private totalAllocations = 0; // Track total allocations for metrics
     private totalReleases = 0; // Track total releases for metrics
     private currentlyInUse = 0; // Track objects currently allocated
@@ -35,14 +37,14 @@ export class Poolable<T> {
      * Gets the total capacity of the pool (all objects ever created)
      */
     get capacity(): number {
-        return this.freeSlot.length + this.currentlyInUse;
+        return this.totalCapacity;
     }
 
     /**
      * Gets the number of available objects in the pool
      */
     get available(): number {
-        return this.freeSlot.length;
+        return this.cursor;
     }
 
     /**
@@ -59,9 +61,9 @@ export class Poolable<T> {
     allocate(): T {
         let obj: T;
 
-        if (this.freeSlot.length > 0) {
-            // Use pop() for O(1) performance instead of array indexing
-            obj = this.freeSlot.pop()!;
+        if (this.cursor > 0) {
+            this.cursor--;
+            obj = this.freeSlot[this.cursor] as T;
         } else {
             // Smart growth strategy: grow based on current capacity
             const currentCapacity = this.capacity;
@@ -76,7 +78,8 @@ export class Poolable<T> {
             }
 
             this.reserve(growAmount);
-            obj = this.freeSlot.pop()!;
+            this.cursor--;
+            obj = this.freeSlot[this.cursor] as T;
         }
 
         this.totalAllocations++;
@@ -90,27 +93,34 @@ export class Poolable<T> {
      * @param object The object(s) to return to the pool
      */
     release(object: T | T[]): void {
-        const objects = Array.isArray(object) ? object : [object];
-
-        for (const o of objects) {
-            // Validation: Check if object is valid
-            if (o === null || o === undefined) {
-                console.warn('Attempted to release null/undefined object to pool');
-                continue;
+        if (Array.isArray(object)) {
+            for (let i = 0; i < object.length; i++) {
+                this.releaseSingle(object[i]);
             }
-
-            // Check if we're at max capacity
-            if (this.freeSlot.length >= this.maxSize) {
-                console.warn('Pool at maximum capacity, object will be discarded');
-                this.currentlyInUse--;
-                continue;
-            }
-
-            // Recycle and return to pool using push() for O(1) performance
-            this.freeSlot.push(this.recycle(o));
-            this.totalReleases++;
-            this.currentlyInUse--;
+        } else {
+            this.releaseSingle(object);
         }
+    }
+
+    private releaseSingle(o: T): void {
+        // Validation: Check if object is valid
+        if (o === null || o === undefined) {
+            console.warn('Attempted to release null/undefined object to pool');
+            return;
+        }
+
+        // Check if we're at max capacity
+        if (this.cursor >= this.maxSize) {
+            console.warn('Pool at maximum capacity, object will be discarded');
+            this.currentlyInUse--;
+            return;
+        }
+
+        // Recycle and return to pool using index for O(1) performance and no array method GC overhead
+        this.freeSlot[this.cursor] = this.recycle(o);
+        this.cursor++;
+        this.totalReleases++;
+        this.currentlyInUse--;
     }
 
     /**
@@ -120,9 +130,9 @@ export class Poolable<T> {
     reserve(count: number): void {
         if (count <= 0) return;
 
-        // Respect max size limit
-        const currentSize = this.freeSlot.length;
-        const actualCount = Math.min(count, this.maxSize - currentSize);
+        // Respect max size limit based on total capacity (all objects ever created)
+        const currentCapacity = this.capacity;
+        const actualCount = Math.min(count, this.maxSize - currentCapacity);
 
         if (actualCount <= 0) {
             if (count > 0) {
@@ -133,7 +143,9 @@ export class Poolable<T> {
 
         // Create objects and add to pool
         for (let i = 0; i < actualCount; i++) {
-            this.freeSlot.push(this.create());
+            this.freeSlot[this.cursor] = this.create();
+            this.cursor++;
+            this.totalCapacity++;
         }
     }
 
@@ -143,6 +155,8 @@ export class Poolable<T> {
      */
     destroy(): void {
         this.freeSlot.length = 0;
+        this.cursor = 0;
+        this.totalCapacity = 0;
         this.totalAllocations = 0;
         this.totalReleases = 0;
         this.currentlyInUse = 0;
@@ -158,8 +172,9 @@ export class Poolable<T> {
             throw new Error('Target size must be non-negative');
         }
 
-        if (this.freeSlot.length > targetSize) {
+        if (this.cursor > targetSize) {
             this.freeSlot.length = targetSize;
+            this.cursor = targetSize;
         }
     }
 

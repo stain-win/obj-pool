@@ -1,6 +1,8 @@
 import './app.element.scss';
-import {build, buildFactory, Poolable, getAllPoolStats, PoolStats} from '@stain-win/objPool';
+import {build, Poolable, getAllPoolStats} from '@stain-win/objPool';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import {Dummy} from '../../../obj-pool/src/lib/test/dummy';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import {Grumpy} from '../../../obj-pool/src/lib/test/grumpy';
 
 export class AppElement extends HTMLElement {
@@ -8,8 +10,8 @@ export class AppElement extends HTMLElement {
 
     private poolDummy: Poolable<Dummy>;
     private poolGrumpy: Poolable<Grumpy>;
-    private poolDummyFactory: Poolable<Dummy>;
     private allocatedObjects: Dummy[] = [];
+    private allocatedGrumpy: Grumpy[] = [];
     private statsInterval?: number;
 
     constructor() {
@@ -22,13 +24,6 @@ export class AppElement extends HTMLElement {
         }, 100); // Max size of 100
 
         this.poolGrumpy = build(Grumpy, 10);
-
-        this.poolDummyFactory = buildFactory(
-            () => new Dummy('Factory Dummy'),
-            5,
-            (d) => d.reset(),
-            50
-        );
     }
 
     connectedCallback() {
@@ -57,155 +52,335 @@ export class AppElement extends HTMLElement {
                         </p>
                     </header>
 
+                    <!-- Educational Introduction -->
+                    <section class="intro-section">
+                        <div class="intro-card">
+                            <h2>💡 What is Object Pooling?</h2>
+                            <p>
+                                Object pooling is a performance optimization technique where instead of creating
+                                and destroying objects repeatedly, we <strong>reuse objects from a pool</strong>.
+                                This reduces garbage collection pressure and improves application performance.
+                            </p>
+                            <div class="comparison-grid">
+                                <div class="comparison-item">
+                                    <div class="comparison-header bad">❌ Without Pooling</div>
+                                    <pre><code>for (let i = 0; i &lt; 10000; i++) {
+  const obj = new MyObject();
+  obj.doWork();
+  // obj becomes garbage 💨
+}</code></pre>
+                                    <p class="comparison-note">Creates 10,000 objects → 10,000 garbage collections!</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-header good">✅ With Pooling</div>
+                                    <pre><code>const pool = build(MyObject, 10);
+for (let i = 0; i &lt; 10000; i++) {
+  const obj = pool.allocate();
+  obj.doWork();
+  pool.release(obj); // ♻️ reused
+}</code></pre>
+                                    <p class="comparison-note">Reuses 10 objects → Near-zero garbage collections!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
                     <!-- Feature Showcase -->
                     <section class="feature-grid">
                         <div class="feature-card">
                             <div class="feature-icon">⚡</div>
                             <h3>High Performance</h3>
                             <p>15-20% faster than new object creation</p>
+                            <small class="feature-detail">Eliminates allocation overhead</small>
                         </div>
                         <div class="feature-card">
                             <div class="feature-icon">📊</div>
                             <h3>Real-time Stats</h3>
                             <p>Monitor pool usage and efficiency</p>
+                            <small class="feature-detail">Track allocations & releases</small>
                         </div>
                         <div class="feature-card">
                             <div class="feature-icon">🔒</div>
                             <h3>Type Safe</h3>
                             <p>100% TypeScript with generics</p>
+                            <small class="feature-detail">Full IntelliSense support</small>
                         </div>
                         <div class="feature-card">
                             <div class="feature-icon">🎯</div>
                             <h3>Smart Growth</h3>
                             <p>Automatic pool sizing & shrinking</p>
+                            <small class="feature-detail">Adapts to your workload</small>
                         </div>
                     </section>
 
                     <!-- Interactive Controls -->
                     <section class="controls-section">
-                        <h2>Interactive Pool Operations</h2>
+                        <h2>🎮 Interactive Pool Operations</h2>
+                        <p class="section-description">
+                            Try different operations to see how object pooling works in real-time.
+                            Watch the statistics update as you allocate and release objects!
+                        </p>
 
                         <div class="control-group">
                             <div class="control-panel">
-                                <h3>Allocation Controls</h3>
+                                <h3>🔵 Dummy Pool <span class="pool-tag">Complex Objects</span></h3>
+                                <p class="control-description">
+                                    Dummy objects have multiple properties and arrays. Perfect for demonstrating
+                                    performance benefits with heavier objects.
+                                </p>
                                 <div class="button-group">
-                                    <button id="allocate-1" class="btn btn-primary">
-                                        Allocate 1 Object
+                                    <button id="allocate-1" class="btn btn-primary" title="Allocate a single object">
+                                        Allocate 1
                                     </button>
-                                    <button id="allocate-10" class="btn btn-primary">
-                                        Allocate 10 Objects
+                                    <button id="allocate-10" class="btn btn-primary" title="Allocate 10 objects at once">
+                                        Allocate 10
                                     </button>
-                                    <button id="allocate-100" class="btn btn-primary">
-                                        Allocate 100 Objects
+                                    <button id="allocate-100" class="btn btn-primary" title="Allocate 100 objects - watch pool grow!">
+                                        Allocate 100
                                     </button>
                                 </div>
                                 <div class="button-group">
-                                    <button id="release-all" class="btn btn-secondary">
+                                    <button id="release-all" class="btn btn-secondary" title="Return all objects to the pool">
                                         Release All
                                     </button>
-                                    <button id="release-half" class="btn btn-secondary">
+                                    <button id="release-half" class="btn btn-secondary" title="Return half of allocated objects">
                                         Release Half
                                     </button>
                                 </div>
                             </div>
 
                             <div class="control-panel">
-                                <h3>Pool Management</h3>
+                                <h3>🟢 Grumpy Pool <span class="pool-tag">Simple Objects</span></h3>
+                                <p class="control-description">
+                                    Grumpy objects are lightweight with minimal state. Demonstrates that pooling
+                                    works for any object type.
+                                </p>
                                 <div class="button-group">
-                                    <button id="reserve-50" class="btn btn-info">
-                                        Reserve 50 Objects
+                                    <button id="allocate-grumpy-5" class="btn btn-primary" title="Allocate 5 Grumpy objects">
+                                        Allocate 5
                                     </button>
-                                    <button id="shrink-pool" class="btn btn-info">
-                                        Shrink to 10
+                                    <button id="allocate-grumpy-20" class="btn btn-primary" title="Allocate 20 Grumpy objects">
+                                        Allocate 20
                                     </button>
                                 </div>
                                 <div class="button-group">
-                                    <button id="benchmark" class="btn btn-warning">
-                                        🏁 Run Benchmark
+                                    <button id="release-grumpy" class="btn btn-secondary" title="Return all Grumpy objects">
+                                        Release All
                                     </button>
                                 </div>
                             </div>
                         </div>
 
+                        <div class="control-panel">
+                            <h3>⚙️ Pool Management</h3>
+                            <p class="control-description">
+                                Manually control pool size. <strong>Reserve</strong> pre-allocates objects for better performance.
+                                <strong>Shrink</strong> reduces pool size to free memory after peak usage.
+                            </p>
+                            <div class="button-group">
+                                <button id="reserve-50" class="btn btn-info" title="Pre-allocate 50 objects for fast access">
+                                    📦 Reserve 50 Objects
+                                </button>
+                                <button id="shrink-pool" class="btn btn-info" title="Reduce pool to 10 free objects">
+                                    🗜️ Shrink to 10
+                                </button>
+                            </div>
+                            <div class="button-group">
+                                <button id="benchmark" class="btn btn-warning" title="Compare pooled vs. non-pooled performance">
+                                    🏁 Run Performance Benchmark
+                                </button>
+                            </div>
+                        </div>
+
                         <div class="status-display">
-                            <div class="status-item">
-                                <span class="status-label">Currently Allocated:</span>
-                                <span id="allocated-count" class="status-value">0</span>
+                            <div class="status-grid">
+                                <div class="status-item">
+                                    <span class="status-label">Dummy Objects Allocated:</span>
+                                    <span id="allocated-count" class="status-value">0</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="status-label">Grumpy Objects Allocated:</span>
+                                    <span id="grumpy-count" class="status-value">0</span>
+                                </div>
                             </div>
                         </div>
                     </section>
 
                     <!-- Statistics Display -->
                     <section class="stats-section">
-                        <h2>Pool Statistics</h2>
+                        <h2>📊 Pool Statistics</h2>
+                        <p class="section-description">
+                            Monitor pool health in real-time. <strong>Available</strong> objects are ready for immediate use.
+                            <strong>In Use</strong> objects are currently allocated. <strong>Capacity</strong> is the total pool size.
+                        </p>
                         <div id="stats-container" class="stats-grid">
                             <!-- Stats will be injected here -->
+                        </div>
+                        <div class="stats-legend">
+                            <h4>📖 Understanding the Metrics</h4>
+                            <ul>
+                                <li><strong>Available:</strong> Free objects ready to allocate (green is good!)</li>
+                                <li><strong>In Use:</strong> Objects currently allocated to your application</li>
+                                <li><strong>Capacity:</strong> Total objects in the pool (Available + In Use)</li>
+                                <li><strong>Max Size:</strong> Pool won't grow beyond this limit</li>
+                                <li><strong>Utilization:</strong> Percentage of pool currently in use</li>
+                                <li><strong>Total Allocations:</strong> Lifetime count of all allocations</li>
+                                <li><strong>Total Releases:</strong> Lifetime count of all releases</li>
+                            </ul>
                         </div>
                     </section>
 
                     <!-- Benchmark Results -->
                     <section class="benchmark-section" id="benchmark-section" style="display: none;">
-                        <h2>Benchmark Results</h2>
+                        <h2>🏁 Benchmark Results</h2>
+                        <p class="section-description">
+                            This benchmark creates 10,000 objects in a loop. The pooled version reuses objects,
+                            while the non-pooled version creates new objects each time (creating garbage).
+                        </p>
                         <div id="benchmark-results" class="benchmark-results">
                             <!-- Results will be injected here -->
+                        </div>
+                        <div class="benchmark-explanation">
+                            <h4>💡 Why Pooling Wins</h4>
+                            <p>
+                                The performance gain comes from <strong>avoiding object allocation overhead</strong> and
+                                <strong>reducing garbage collection pressure</strong>. In longer-running applications,
+                                the non-pooled version will experience GC pauses that the pooled version avoids.
+                            </p>
                         </div>
                     </section>
 
                     <!-- Code Examples -->
                     <section class="examples-section">
-                        <h2>Code Examples</h2>
+                        <h2>💻 Code Examples</h2>
+                        <p class="section-description">
+                            Learn how to use object pooling in your projects with these copy-paste ready examples.
+                        </p>
 
                         <div class="example-card">
-                            <h3>Basic Usage</h3>
+                            <h3>1️⃣ Basic Usage</h3>
+                            <p class="example-description">
+                                Create a pool with a recycler function that resets object state before reuse.
+                            </p>
                             <pre><code>import { build } from '@stain-win/obj-pool';
 
-// Create a pool
-const pool = build(MyClass, 20, (obj) => obj.reset());
+// Create a pool with 20 pre-allocated objects
+const pool = build(MyClass, 20, (obj) => {
+    obj.reset(); // Clean up object state
+    return obj;
+});
 
-// Allocate objects
+// Allocate an object from the pool
 const obj = pool.allocate();
 
 // Use the object
 obj.doSomething();
 
-// Return to pool when done
+// Return to pool when done (IMPORTANT!)
 pool.release(obj);</code></pre>
                         </div>
 
                         <div class="example-card">
-                            <h3>With Statistics</h3>
-                            <pre><code>// Get pool statistics
+                            <h3>2️⃣ Monitoring & Statistics</h3>
+                            <p class="example-description">
+                                Track pool health and optimize based on usage patterns.
+                            </p>
+                            <pre><code>// Get detailed pool statistics
 const stats = pool.getStats();
-console.log(\`Pool: \${stats.inUse}/\${stats.capacity} in use\`);
+console.log(\`Pool utilization: \${stats.inUse}/\${stats.capacity}\`);
 
-// Monitor all pools
+// Monitor all pools in your application
 const allStats = getAllPoolStats();
 allStats.forEach(({ name, stats }) => {
-    console.log(\`\${name}: \${stats.available} available\`);
+    if (stats.inUse / stats.capacity &gt; 0.8) {
+        console.warn(\`\${name} pool is 80% utilized!\`);
+    }
 });</code></pre>
                         </div>
 
                         <div class="example-card">
-                            <h3>Advanced Features</h3>
-                            <pre><code>// With max size limit
-const pool = build(MyClass, 20, recycler, 100);
+                            <h3>3️⃣ Advanced Features</h3>
+                            <p class="example-description">
+                                Control pool size limits, shrink after peak usage, and use batch operations.
+                            </p>
+                            <pre><code>// Create pool with maximum size limit
+const pool = build(MyClass, 20, recycler, 100); // Won't grow beyond 100
 
-// Shrink pool after peak usage
+// Pre-allocate objects for performance
+pool.reserve(50);
+
+// Shrink pool after peak usage to free memory
 pool.shrink(20);
 
-// Batch operations
-pool.release([obj1, obj2, obj3]);</code></pre>
+// Batch operations for efficiency
+const objects = [obj1, obj2, obj3];
+pool.release(objects); // Release all at once</code></pre>
+                        </div>
+
+                        <div class="example-card">
+                            <h3>4️⃣ Real-World Use Cases</h3>
+                            <p class="example-description">
+                                Common scenarios where object pooling provides significant benefits.
+                            </p>
+                            <pre><code>// Game Development - Particle Systems
+const particlePool = build(Particle, 1000, (p) => p.reset());
+function spawnParticles(count) {
+    for (let i = 0; i &lt; count; i++) {
+        const particle = particlePool.allocate();
+        particle.emit();
+        setTimeout(() => particlePool.release(particle), 2000);
+    }
+}
+
+// Network Applications - Request/Response Objects
+const requestPool = build(Request, 50, (r) => r.clear());
+server.on('request', (data) => {
+    const req = requestPool.allocate();
+    req.process(data);
+    req.send().then(() => requestPool.release(req));
+});</code></pre>
+                        </div>
+                    </section>
+
+                    <!-- Best Practices -->
+                    <section class="best-practices-section">
+                        <h2>✅ Best Practices</h2>
+                        <div class="practice-grid">
+                            <div class="practice-card do">
+                                <h4>✅ DO</h4>
+                                <ul>
+                                    <li>Always call <code>release()</code> when done with objects</li>
+                                    <li>Set appropriate initial pool size based on expected usage</li>
+                                    <li>Use recycler functions to clean object state</li>
+                                    <li>Set max size limits to prevent unbounded growth</li>
+                                    <li>Monitor pool statistics in production</li>
+                                    <li>Pool objects that are created/destroyed frequently</li>
+                                </ul>
+                            </div>
+                            <div class="practice-card dont">
+                                <h4>❌ DON'T</h4>
+                                <ul>
+                                    <li>Don't retain references after calling <code>release()</code></li>
+                                    <li>Don't pool lightweight objects (strings, numbers)</li>
+                                    <li>Don't forget to implement recycler for stateful objects</li>
+                                    <li>Don't set pool size too small (causes frequent growth)</li>
+                                    <li>Don't set pool size too large (wastes memory)</li>
+                                    <li>Don't release objects from outside the pool</li>
+                                </ul>
+                            </div>
                         </div>
                     </section>
 
                     <footer class="footer">
                         <p>
-                            <strong>@stain-win/obj-pool</strong> - High-performance object pooling for JavaScript
+                            <strong>@stain-win/obj-pool</strong> - High-performance object pooling for JavaScript & TypeScript
                         </p>
                         <p class="footer-links">
-                            <a href="https://github.com/stain-win/obj-pool" target="_blank">GitHub</a>
+                            <a href="https://github.com/stain-win/obj-pool" target="_blank">📖 Documentation</a>
                             <span>•</span>
-                            <a href="https://www.npmjs.com/package/@stain-win/obj-pool" target="_blank">NPM</a>
+                            <a href="https://github.com/stain-win/obj-pool" target="_blank">🐙 GitHub</a>
+                            <span>•</span>
+                            <a href="https://www.npmjs.com/package/@stain-win/obj-pool" target="_blank">📦 NPM</a>
                         </p>
                     </footer>
                 </div>
@@ -214,14 +389,19 @@ pool.release([obj1, obj2, obj3]);</code></pre>
     }
 
     private attachEventListeners() {
-        // Allocation buttons
+        // Dummy pool allocation buttons
         this.querySelector('#allocate-1')?.addEventListener('click', () => this.allocateObjects(1));
         this.querySelector('#allocate-10')?.addEventListener('click', () => this.allocateObjects(10));
         this.querySelector('#allocate-100')?.addEventListener('click', () => this.allocateObjects(100));
 
-        // Release buttons
+        // Dummy pool release buttons
         this.querySelector('#release-all')?.addEventListener('click', () => this.releaseObjects('all'));
         this.querySelector('#release-half')?.addEventListener('click', () => this.releaseObjects('half'));
+
+        // Grumpy pool buttons
+        this.querySelector('#allocate-grumpy-5')?.addEventListener('click', () => this.allocateGrumpy(5));
+        this.querySelector('#allocate-grumpy-20')?.addEventListener('click', () => this.allocateGrumpy(20));
+        this.querySelector('#release-grumpy')?.addEventListener('click', () => this.releaseGrumpy());
 
         // Management buttons
         this.querySelector('#reserve-50')?.addEventListener('click', () => this.reserveObjects(50));
@@ -261,6 +441,36 @@ pool.release([obj1, obj2, obj3]);</code></pre>
 
         this.updateAllocatedCount();
         this.showNotification(`Released ${count} objects`, 'success');
+        this.updateStats();
+    }
+
+    private allocateGrumpy(count: number) {
+        const start = performance.now();
+
+        for (let i = 0; i < count; i++) {
+            const obj = this.poolGrumpy.allocate();
+            this.allocatedGrumpy.push(obj);
+        }
+
+        const duration = performance.now() - start;
+        this.updateGrumpyCount();
+        this.showNotification(`Allocated ${count} Grumpy objects in ${duration.toFixed(2)}ms`, 'success');
+        this.updateStats();
+    }
+
+    private releaseGrumpy() {
+        const count = this.allocatedGrumpy.length;
+
+        if (count === 0) {
+            this.showNotification('No Grumpy objects to release', 'info');
+            return;
+        }
+
+        this.poolGrumpy.release(this.allocatedGrumpy);
+        this.allocatedGrumpy = [];
+
+        this.updateGrumpyCount();
+        this.showNotification(`Released ${count} Grumpy objects`, 'success');
         this.updateStats();
     }
 
@@ -370,7 +580,7 @@ pool.release([obj1, obj2, obj3]);</code></pre>
 
         if (existingCards.length === sortedStats.length) {
             // Update existing cards instead of recreating
-            sortedStats.forEach(({ name, stats }, index) => {
+            sortedStats.forEach(({ stats }, index) => {
                 const card = existingCards[index] as HTMLElement;
 
                 // Update only the values, not the structure
@@ -437,6 +647,13 @@ pool.release([obj1, obj2, obj3]);</code></pre>
         const countEl = this.querySelector('#allocated-count');
         if (countEl) {
             countEl.textContent = this.allocatedObjects.length.toString();
+        }
+    }
+
+    private updateGrumpyCount() {
+        const countEl = this.querySelector('#grumpy-count');
+        if (countEl) {
+            countEl.textContent = this.allocatedGrumpy.length.toString();
         }
     }
 

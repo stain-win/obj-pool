@@ -3,10 +3,11 @@ import {Poolable} from './pool/abstract-pool';
 const defaultPoolSize = 10;
 const defaultRecycle = <T>(o: T): T => o;
 
-// Type-safe pool map using unknown for values since we store pools of different types
+// eslint-disable-next-line @typescript-eslint/ban-types
 const poolMap: Map<Function, Poolable<unknown>> = new Map();
 
 interface PoolConstructor {
+    // eslint-disable-next-line @typescript-eslint/ban-types
     ctor: Function;
 }
 

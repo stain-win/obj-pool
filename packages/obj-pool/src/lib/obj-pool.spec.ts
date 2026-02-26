@@ -1,4 +1,4 @@
-import {build, destroyPool, restorePool, getAllPoolStats, buildFactory, releaseAllPools} from './obj-pool';
+import {build, getAllPoolStats, buildFactory, releaseAllPools} from './obj-pool';
 import {afterEach, beforeEach, describe, expect, it} from 'vitest';
 import {Dummy} from './test/dummy';
 import {Grumpy} from './test/grumpy';
@@ -33,7 +33,7 @@ describe('ObjPool build', () => {
     });
 
     it('should allocate dummy with factory', () => {
-        let dum = poolDummy.allocate();
+        poolDummy.allocate(); // dum
         expect(poolDummy.capacity).toEqual(1);
         expect(poolDummy.available).toEqual(0);
         expect(poolDummy.inUse).toEqual(1);
@@ -54,13 +54,13 @@ describe('ObjPool build', () => {
         expect(poolDummy.capacity).toEqual(1);
         expect(poolDummy.available).toEqual(1);
 
-        let dum = poolDummy.allocate();
+        poolDummy.allocate(); // dum
         expect(poolDummy.inUse).toEqual(1);
         expect(poolDummy.available).toEqual(0);
         expect(poolDummy.capacity).toEqual(1);
 
         // This allocation should trigger growth
-        let dum2 = poolDummy.allocate();
+        poolDummy.allocate(); // dum2
 
         // Pool was at capacity 1, so it grows by 10 (initial growth)
         // After growth and allocation: capacity=11, inUse=2, available=9
@@ -68,7 +68,7 @@ describe('ObjPool build', () => {
         expect(poolDummy.capacity).toEqual(11);
         expect(poolDummy.available).toEqual(9);
 
-        let dum3 = poolDummy.allocate();
+        poolDummy.allocate(); // dum3
         expect(poolDummy.inUse).toEqual(3);
         expect(poolDummy.available).toEqual(8);
         expect(poolDummy.capacity).toEqual(11);
@@ -88,7 +88,7 @@ describe('ObjPool build', () => {
 
     it('should get pool statistics', () => {
         const dum1 = poolDummy.allocate();
-        const dum2 = poolDummy.allocate();
+        poolDummy.allocate(); // dum2
 
         const stats = poolDummy.getStats();
         expect(stats.inUse).toEqual(2);
