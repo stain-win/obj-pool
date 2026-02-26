@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.9](https://github.com/stain-win/obj-pool/compare/0.0.8...0.0.9) (2026-02-26)
+
+
+### Features
+
+* **app:** enhance object pooling demo with educational content and UI improvements ([0d3546e](https://github.com/stain-win/obj-pool/commit/0d3546e3fbaea17ced060ac70d615f290d0996a2))
+
 ### [0.0.8](https://github.com/stain-win/obj-pool/compare/0.0.7...0.0.8) (2025-10-22)
 
 ### [0.0.7](https://github.com/stain-win/obj-pool/compare/0.0.6...0.0.7) (2025-09-23)
