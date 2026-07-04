@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [0.0.10](https://github.com/stain-win/obj-pool/compare/0.0.9...0.0.10) (2026-07-04)
+
+
+### Bug Fixes
+
+* **obj-pool:** prevent silent allocate() failure and hot-path warn spam ([9b93a94](https://github.com/stain-win/obj-pool/commit/9b93a942035c96d2bd7ad0be033de5581c9b8057))
+
 ### [0.0.9](https://github.com/stain-win/obj-pool/compare/0.0.8...0.0.9) (2026-02-26)
 
 

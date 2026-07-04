@@ -1,6 +1,6 @@
 {
     "name": "@stain-win/obj-pool",
-    "version": "0.0.9",
+    "version": "0.0.10",
     "license": "MIT",
     "main": "dist/packages/obj-pool/index.js",
     "files": [
