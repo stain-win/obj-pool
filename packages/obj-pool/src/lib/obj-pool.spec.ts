@@ -1,5 +1,5 @@
 import {build, getAllPoolStats, buildFactory, releaseAllPools} from './obj-pool';
-import {afterEach, beforeEach, describe, expect, it} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {Dummy} from './test/dummy';
 import {Grumpy} from './test/grumpy';
 import {Poolable} from './pool/abstract-pool';
@@ -121,6 +121,62 @@ describe('ObjPool build', () => {
         expect(limitedPool.capacity).toEqual(10); // Should be capped at maxSize
 
         limitedPool.destroy();
+    });
+
+    it('should throw when allocating past maxSize with no free objects', () => {
+        const limitedPool = buildFactory(() => new Dummy(), 2, (d) => d.reset(), 2);
+
+        limitedPool.allocate();
+        limitedPool.allocate();
+        expect(limitedPool.available).toEqual(0);
+
+        expect(() => limitedPool.allocate()).toThrow();
+
+        limitedPool.destroy();
+    });
+
+    it('should not cap growth at a fixed amount for large pools', () => {
+        const largePool = buildFactory(() => new Dummy(), 300, (d) => d.reset());
+
+        for (let i = 0; i < 300; i++) {
+            largePool.allocate();
+        }
+        expect(largePool.capacity).toEqual(300);
+
+        // Growth should scale with pool size (50% of 300 = 150), not be capped at a flat 100
+        largePool.allocate();
+        expect(largePool.capacity).toEqual(450);
+
+        largePool.destroy();
+    });
+
+    it('should warn only once when repeatedly releasing beyond max capacity', () => {
+        const limitedPool = buildFactory(() => new Dummy(), 2, (d) => d.reset(), 2);
+        const dum1 = limitedPool.allocate();
+        const dum2 = limitedPool.allocate();
+        limitedPool.release(dum1);
+        limitedPool.release(dum2);
+        expect(limitedPool.available).toEqual(2);
+
+        const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        limitedPool.release(dum1);
+        limitedPool.release(dum1);
+        limitedPool.release(dum1);
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+
+        warnSpy.mockRestore();
+        limitedPool.destroy();
+    });
+
+    it('should warn only once for repeated invalid (null/undefined) releases', () => {
+        const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+        poolDummy.release(null as unknown as Dummy);
+        poolDummy.release(undefined as unknown as Dummy);
+        poolDummy.release(null as unknown as Dummy);
+
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        warnSpy.mockRestore();
     });
 
     it('should get all pool stats', () => {

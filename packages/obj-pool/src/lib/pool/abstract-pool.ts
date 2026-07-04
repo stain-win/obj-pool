@@ -15,6 +15,8 @@ export class Poolable<T> {
     private totalAllocations = 0; // Track total allocations for metrics
     private totalReleases = 0; // Track total releases for metrics
     private currentlyInUse = 0; // Track objects currently allocated
+    private hasWarnedInvalidRelease = false; // Avoid repeated console.warn in hot release loops
+    private hasWarnedMaxCapacity = false; // Avoid repeated console.warn in hot release loops
 
     // Kept for compatibility with existing management functions
     type: T | undefined;
@@ -73,11 +75,16 @@ export class Poolable<T> {
                 // For small pools, grow by a fixed amount to avoid tiny increments
                 growAmount = 10;
             } else {
-                // For larger pools, grow by 50%, capped at 100
-                growAmount = Math.min(Math.ceil(currentCapacity * 0.5), 100);
+                // For larger pools, grow by 50% (uncapped; maxSize already bounds runaway growth)
+                growAmount = Math.ceil(currentCapacity * 0.5);
             }
 
             this.reserve(growAmount);
+
+            if (this.cursor === 0) {
+                throw new Error(`Pool exhausted: cannot allocate, pool at maximum capacity (${this.maxSize})`);
+            }
+
             this.cursor--;
             obj = this.freeSlot[this.cursor] as T;
         }
@@ -105,13 +112,19 @@ export class Poolable<T> {
     private releaseSingle(o: T): void {
         // Validation: Check if object is valid
         if (o === null || o === undefined) {
-            console.warn('Attempted to release null/undefined object to pool');
+            if (!this.hasWarnedInvalidRelease) {
+                console.warn('Attempted to release null/undefined object to pool');
+                this.hasWarnedInvalidRelease = true;
+            }
             return;
         }
 
         // Check if we're at max capacity
         if (this.cursor >= this.maxSize) {
-            console.warn('Pool at maximum capacity, object will be discarded');
+            if (!this.hasWarnedMaxCapacity) {
+                console.warn('Pool at maximum capacity, object will be discarded');
+                this.hasWarnedMaxCapacity = true;
+            }
             this.currentlyInUse--;
             return;
         }
@@ -160,6 +173,8 @@ export class Poolable<T> {
         this.totalAllocations = 0;
         this.totalReleases = 0;
         this.currentlyInUse = 0;
+        this.hasWarnedInvalidRelease = false;
+        this.hasWarnedMaxCapacity = false;
     }
 
     /**
