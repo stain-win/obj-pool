@@ -73,6 +73,7 @@
             "vitest": "$vitest"
         },
         "handlebars": "^4.7.10",
+        "tinypool": "^2.1.2",
         "@cypress/request": {
             "form-data": "^2.5.4"
         },
