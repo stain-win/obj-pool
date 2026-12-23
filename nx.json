@@ -46,7 +46,7 @@
             "style": "scss",
             "linter": "eslint",
             "unitTestRunner": "vitest",
-            "e2eTestRunner": "cypress"
+            "e2eTestRunner": "none"
         }
     }
 }
